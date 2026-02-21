@@ -1,64 +1,129 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+// Home — the landing screen.
+//
+// Layout: CorridorBackdrop fills the screen behind a centred panel.
+// The panel has a title header and a CRPG-style lettered nav menu.
+// Keyboard shortcuts [A] [P] [C] [S] work alongside mouse clicks.
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import CorridorBackdrop from "@/components/CorridorBackdrop";
+
+// Nav items — each has a keyboard shortcut letter, label, and route
+const NAV_ITEMS = [
+  { key: "A", label: "ABOUT", href: "/about" },
+  { key: "P", label: "PROJECTS", href: "/projects" },
+  { key: "C", label: "CONTACT", href: "/contact" },
+  { key: "S", label: "SERVICES", href: "/services" },
+] as const;
+
+export default function HomePage() {
+  const router = useRouter();
+
+  // Keyboard navigation — pressing [A], [P], [C], or [S] navigates directly
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      // Ignore if user is typing in an input field
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      )
+        return;
+
+      const pressed = e.key.toUpperCase();
+      const match = NAV_ITEMS.find((item) => item.key === pressed);
+      if (match) router.push(match.href);
+    };
+
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [router]);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    // Relative + min-h-screen so the fixed backdrop fills correctly
+    <div className="relative min-h-screen flex items-center justify-center p-6">
+      {/* First-person corridor — decorative background */}
+      <CorridorBackdrop />
+
+      {/*
+       * Main panel — sits above the corridor (z-10).
+       * Semi-transparent background lets the corridor show through.
+       * Max-width keeps it readable on wide screens.
+       */}
+      <main
+        className="relative z-10 w-full max-w-lg amber-box p-8 flex flex-col gap-8"
+        style={{ backgroundColor: "rgba(13, 9, 0, 0.85)" }}
+      >
+        {/* ── Title block ── */}
+        <header
+          className="flex flex-col gap-2 border-b pb-6"
+          style={{ borderColor: "var(--amber-faint)" }}
+        >
+          <p
+            className="font-terminal text-xl"
+            style={{ color: "var(--amber-dim)" }}
+          >
+            wolcott.dev
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          <h1
+            className="font-pixel text-sm leading-relaxed text-glow"
+            style={{ color: "var(--amber-bright)" }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            ADAM WOLCOTT SMITH
+          </h1>
+          <p
+            className="font-terminal text-xl"
+            style={{ color: "var(--amber-mid)" }}
           >
-            Documentation
-          </a>
-        </div>
+            Frontend Developer
+          </p>
+        </header>
+
+        {/* ── Nav menu ── */}
+        <nav aria-label="Main navigation">
+          <ul className="flex flex-col gap-3">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.key}>
+                {/*
+                 * Each nav item is a button styled to look like a CRPG menu choice.
+                 * The [X] shortcut key is highlighted in bright amber;
+                 * the label is slightly dimmer to create visual hierarchy.
+                 */}
+                <a
+                  href={item.href}
+                  className="group flex items-center gap-3 font-terminal text-2xl transition-all duration-100 hover:text-glow"
+                  style={{ color: "var(--amber-mid)" }}
+                >
+                  <span
+                    className="border px-2"
+                    style={{
+                      borderColor: "var(--amber-bright)",
+                      color: "var(--amber-bright)",
+                    }}
+                  >
+                    {item.key}
+                  </span>
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* ── Footer hint ── */}
+        <footer
+          className="border-t pt-4"
+          style={{ borderColor: "var(--amber-faint)" }}
+        >
+          <p
+            className="font-terminal text-base"
+            style={{ color: "var(--amber-dim)" }}
+          >
+            Press a key or click to navigate
+            <span className="cursor-blink" />
+          </p>
+        </footer>
       </main>
     </div>
   );

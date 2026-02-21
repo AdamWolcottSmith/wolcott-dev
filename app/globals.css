@@ -1,26 +1,128 @@
+/* ─────────────────────────────────────────────────────────
+   Google Fonts — must come first, before @import "tailwindcss"
+   ───────────────────────────────────────────────────────── */
+@import url("https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap");
+
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────
+   Amber terminal colour tokens
+   ───────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --amber-bright: #ffb000;
+  --amber-mid: #cc8800;
+  --amber-dim: #7a5500;
+  --amber-faint: #3a2800;
+  --bg-deep: #0d0900;
+  --bg-surface: #120c00;
+  --scanline-opacity: 0.08;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ─────────────────────────────────────────────────────────
+   Base reset
+   ───────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  height: 100%;
+  background-color: var(--bg-deep);
+  color: var(--amber-bright);
+  /* VT323 renders crisply at larger sizes — perfect for terminal feel */
+  font-family: "VT323", monospace;
+  font-size: 20px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* ─────────────────────────────────────────────────────────
+   CRT scanline overlay
+   Fixed pseudo-element floats above everything.
+   pointer-events: none so it never blocks clicks.
+   ───────────────────────────────────────────────────────── */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, var(--scanline-opacity)) 2px,
+    rgba(0, 0, 0, var(--scanline-opacity)) 4px
+  );
+}
+
+/* ─────────────────────────────────────────────────────────
+   Typography helpers
+   ───────────────────────────────────────────────────────── */
+.font-pixel {
+  font-family: "Press Start 2P", monospace;
+}
+
+.font-terminal {
+  font-family: "VT323", monospace;
+}
+
+/* ─────────────────────────────────────────────────────────
+   Blinking cursor — add class="cursor-blink" to any element
+   ───────────────────────────────────────────────────────── */
+.cursor-blink::after {
+  content: "█";
+  animation: blink 1s step-end infinite;
+  color: var(--amber-bright);
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ─────────────────────────────────────────────────────────
+   Amber box border — mimics CRPG panel borders
+   ───────────────────────────────────────────────────────── */
+.amber-box {
+  border: 1px solid var(--amber-mid);
+  box-shadow:
+    0 0 0 1px var(--amber-faint),
+    inset 0 0 12px rgba(255, 176, 0, 0.04);
+}
+
+/* ─────────────────────────────────────────────────────────
+   Amber glow — used on headings and key UI elements
+   ───────────────────────────────────────────────────────── */
+.text-glow {
+  text-shadow:
+    0 0 8px rgba(255, 176, 0, 0.8),
+    0 0 20px rgba(255, 176, 0, 0.4);
+}
+
+/* ─────────────────────────────────────────────────────────
+   Scrollbar — keeps the aesthetic consistent
+   ───────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--amber-faint);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--amber-dim);
 }
